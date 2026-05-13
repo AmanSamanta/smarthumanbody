@@ -1,8 +1,123 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# Health Metrics Analyzer
 
-# Getting Started
+A cross-platform React Native (TypeScript) app for tracking personal health metrics including heart rate (PPG), temperature, blood pressure estimates, BMR/BMI, and AI health insights.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+---
+
+## Features
+
+| Feature | Details |
+|---|---|
+| 🔐 Auth | Firebase Email/Password + offline guest mode |
+| ❤️ Heart Rate | Camera-based PPG algorithm (red-channel analysis) |
+| 🌡️ Temperature | Manual input with °C/°F toggle & trend chart |
+| 💊 Blood Pressure | Algorithmic estimation with clinical disclaimer |
+| ⚖️ BMI / BMR | Mifflin-St Jeor equation, TDEE, macros, activity chart |
+| 📊 Analytics | Weekly trend charts, 7-day summary stats |
+| 🤖 AI Insights | Rule-based health suggestions for all metrics |
+| 🌙 Dark Mode | System-synced or manually toggled |
+| 🔔 Notifications | Daily reminders + abnormal-value alerts (Notifee) |
+| ☁️ Cloud Sync | Firestore sync (when authenticated) |
+| 💾 Offline | Full SQLite + AsyncStorage local persistence |
+
+---
+
+## Tech Stack
+
+- React Native 0.85 + TypeScript
+- React Navigation 6 (native stack + bottom tabs)
+- Redux Toolkit 2 with typed hooks
+- SQLite (`react-native-sqlite-storage`) for local DB
+- Firebase (`@react-native-firebase/app`, `auth`, `firestore`)
+- VisionCamera 4 for PPG heart rate
+- Notifee for local notifications
+- react-native-chart-kit + react-native-svg for charts
+
+---
+
+## Installation
+
+### 1. Install JS dependencies
+
+```bash
+npm install
+```
+
+### 2. Android Setup
+
+**a. Firebase configuration**
+1. Go to [Firebase Console](https://console.firebase.google.com) → your project → Android app.
+2. Download `google-services.json` and place it at `android/app/google-services.json`.
+
+**b. AndroidManifest.xml permissions** — add inside `<manifest>`:
+
+```xml
+<uses-permission android:name="android.permission.CAMERA" />
+<uses-permission android:name="android.permission.FLASHLIGHT" />
+<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+```
+
+**c. Run:**
+```bash
+npx react-native run-android
+```
+
+### 3. iOS Setup
+
+**a. Firebase configuration**
+1. Download `GoogleService-Info.plist` from Firebase Console → iOS app.
+2. Place at `ios/medicalApp/GoogleService-Info.plist` and add to Xcode target.
+
+**b. Info.plist** — add camera usage description:
+
+```xml
+<key>NSCameraUsageDescription</key>
+<string>Camera is used to measure your heart rate using the flashlight sensor.</string>
+```
+
+**c. Install pods & run:**
+```bash
+cd ios && pod install && cd ..
+npx react-native run-ios
+```
+
+---
+
+## Project Structure
+
+```
+src/
+├── components/charts/     # HeartRateChart, HealthTrendChart
+├── components/common/     # AppButton, AppCard, AppInput, ...
+├── constants/             # App constants, API config
+├── database/              # SQLite schema & CRUD
+├── hooks/                 # useTheme, useCamera (PPG)
+├── navigation/            # Auth, Tab, App navigators
+├── screens/               # All 8 screens
+├── services/              # Firebase, Notifications, API
+├── store/                 # Redux slices
+├── theme/                 # Colors, typography, spacing
+├── types/                 # Shared TypeScript interfaces
+└── utils/                 # calculations, validators, ...
+```
+
+---
+
+## Heart Rate Measurement (PPG)
+
+The `useCamera` hook implements a simplified PPG algorithm:
+1. Capture red channel intensity from VisionCamera frames
+2. Buffer 30 seconds of data at ~30 fps
+3. Detrend → smooth → peak-detect → BPM
+
+> In development a `setInterval` simulation is used. Replace in `src/hooks/useCamera.ts` with a real VisionCamera `FrameProcessor` for production.
+
+---
+
+## Firebase (Optional)
+
+The app works **offline-first**. If no Firebase project is configured, login falls back to a local guest profile and all data is stored in SQLite only.
+
 
 ## Step 1: Start Metro
 

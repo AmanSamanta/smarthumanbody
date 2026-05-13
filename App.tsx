@@ -1,45 +1,46 @@
-/**
- * Sample React Native App
- * https://github.com/facebook/react-native
- *
- * @format
- */
+// ─────────────────────────────────────────────────────────────
+//  App.tsx — Health Metrics Analyzer root
+// ─────────────────────────────────────────────────────────────
 
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
-import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
+import React, { useEffect } from 'react';
+import { StatusBar, useColorScheme } from 'react-native';
+import { NavigationContainer } from '@react-navigation/native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { Provider } from 'react-redux';
+import Toast from 'react-native-toast-message';
 
-function App() {
-  const isDarkMode = useColorScheme() === 'dark';
+import { store } from './src/store';
+import AppNavigator from './src/navigation/AppNavigator';
+import { createNotificationChannels } from './src/services/notificationService';
+
+const AppContent: React.FC = () => {
+  const colorScheme = useColorScheme();
+
+  useEffect(() => {
+    createNotificationChannels().catch(() => {});
+  }, []);
 
   return (
+    <>
+      <StatusBar
+        barStyle={colorScheme === 'dark' ? 'light-content' : 'dark-content'}
+        backgroundColor="transparent"
+        translucent
+      />
+      <NavigationContainer>
+        <AppNavigator />
+      </NavigationContainer>
+      <Toast />
+    </>
+  );
+};
+
+const App: React.FC = () => (
+  <Provider store={store}>
     <SafeAreaProvider>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
       <AppContent />
     </SafeAreaProvider>
-  );
-}
-
-function AppContent() {
-  const safeAreaInsets = useSafeAreaInsets();
-
-  return (
-    <View style={styles.container}>
-      <NewAppScreen
-        templateFileName="App.tsx"
-        safeAreaInsets={safeAreaInsets}
-      />
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-});
+  </Provider>
+);
 
 export default App;
