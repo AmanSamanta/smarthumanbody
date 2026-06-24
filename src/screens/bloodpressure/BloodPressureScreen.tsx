@@ -78,10 +78,8 @@ const BloodPressureScreen: React.FC = () => {
         id: generateId(),
         systolic: estimate.systolic,
         diastolic: estimate.diastolic,
-        pulse: parseInt(hrStr, 10),
         isEstimated: true,
         timestamp: new Date().toISOString(),
-        note: 'Estimated via algorithm',
       }),
     );
     setSaving(false);
